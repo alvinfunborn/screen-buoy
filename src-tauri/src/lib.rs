@@ -46,6 +46,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 struct TrayMenuLabels([MenuItem<tauri::Wry>; 3]);
+const BACKGROUND_ARG: &str = "--background";
 
 /// All explicit settings entry points must restore a hidden or minimized window.
 pub fn show_settings_window(app_handle: &AppHandle) {
@@ -179,6 +180,26 @@ pub fn setup_shortcut(
     Ok(())
 }
 
+#[cfg(target_os = "windows")]
+fn remove_legacy_windows_login_entry() -> std::io::Result<()> {
+    use winreg::{
+        enums::{HKEY_CURRENT_USER, KEY_QUERY_VALUE, KEY_SET_VALUE},
+        RegKey,
+    };
+    let run = RegKey::predef(HKEY_CURRENT_USER).open_subkey_with_flags(
+        r"Software\Microsoft\Windows\CurrentVersion\Run",
+        KEY_QUERY_VALUE | KEY_SET_VALUE,
+    )?;
+    let command: String = run.get_value("screen-buoy")?;
+    let legacy = std::path::Path::new(command.trim().trim_matches('"'));
+    let current = std::env::current_exe()?.canonicalize()?;
+    if legacy.canonicalize().is_ok_and(|path| path == current) {
+        run.delete_value("screen-buoy")?;
+        info!("[set_auto_start] removed duplicate Windows login item");
+    }
+    Ok(())
+}
+
 pub fn set_auto_start(
     app_handle: &AppHandle,
     config: &config::Config,
@@ -195,8 +216,8 @@ pub fn set_auto_start(
         warn!("[set_auto_start] failed to apply auto start: {error}");
         return Ok(());
     }
-    // The autostart plugin uses productName as the LaunchAgent name. Remove
-    // the legacy entry only after the renamed entry reflects the user's choice.
+    // The plugin uses productName for startup entries. Migrate the legacy
+    // name after applying the user's choice to the current entry.
     #[cfg(target_os = "macos")]
     if app_handle.config().identifier == "com.screen-buoy.dev" {
         if let Ok(home) = app_handle.path().home_dir() {
@@ -205,6 +226,16 @@ pub fn set_auto_start(
                 if error.kind() != std::io::ErrorKind::NotFound {
                     warn!("[set_auto_start] failed to remove legacy login item: {error}");
                 }
+            }
+        }
+    }
+    #[cfg(target_os = "windows")]
+    if app_handle.config().identifier == "com.screen-buoy.dev"
+        && app_handle.package_info().name == "ScreenBuoy"
+    {
+        if let Err(error) = remove_legacy_windows_login_entry() {
+            if error.kind() != std::io::ErrorKind::NotFound {
+                warn!("[set_auto_start] failed to remove legacy login item: {error}");
             }
         }
     }
@@ -248,13 +279,14 @@ pub fn create_app_builder() -> tauri::Builder<tauri::Wry> {
     tauri::Builder::default()
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
-            None,
+            Some(vec![BACKGROUND_ARG]),
         ))
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_positioner::init())
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if beaconhop::handle(app, &args) { return; }
+            if args.iter().skip(1).any(|arg| arg == BACKGROUND_ARG) { return; }
             info!("[settings] second instance requested settings");
             show_settings_window(app);
         }))
