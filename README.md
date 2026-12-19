@@ -1,6 +1,6 @@
 # Screen Buoy
 
-[Website](https://alvinfunborn.github.io/screen-buoy/) · [More projects](https://alvinfunborn.github.io/) · [Download](https://github.com/alvinfunborn/screen-buoy/releases/latest) · [Support development on Ko-fi](https://ko-fi.com/alvinfunborn)
+[Website](https://alvinfunborn.github.io/screen-buoy/) · [More projects](https://alvinfunborn.github.io/) · [Download](https://github.com/alvinfunborn/screen-buoy/releases/latest) · [Support development on Ko-fi](https://ko-fi.com/alvinfunborn?utm_source=github&utm_medium=readme&utm_campaign=screen-buoy)
 
 [English](./README.md) | [中文](./README_zh.md)
 
