@@ -291,5 +291,10 @@
     "details": "Detalhes do erro",
     "notes": "Notas da versão",
     "manifestUnavailable": "O manifesto de atualização não está disponível. Por favor, tente novamente mais tarde."
+  },
+  "related": {
+    "title": "Mais de alvinfunborn",
+    "beaconhop": "Digite as letras indicadas para ir a uma janela ou aba.",
+    "dyncursor": "Veja o idioma de entrada no ponteiro antes de digitar."
   }
 }

@@ -113,5 +113,8 @@
   "guide.languageTitle": "Puis-je modifier la langue ?",
   "guide.languageBody": "Le site web détecte la langue de votre navigateur. Utilisez le sélecteur en haut pour choisir une autre langue. Les versions de l'application suivent automatiquement votre système par défaut ; sélectionnez une langue ou \"Suivre le système\" dans le coin supérieur droit des Paramètres. Votre choix est enregistré automatiquement.",
   "nav.language": "Langue",
-  "nav.auto": "Auto"
+  "nav.auto": "Auto",
+  "related.title": "Autres outils d’alvinfunborn",
+  "related.beaconhop": "Tapez les lettres affichées pour passer à une fenêtre ou à un onglet.",
+  "related.dyncursor": "Le pointeur indique la langue de saisie avant la première frappe."
 }

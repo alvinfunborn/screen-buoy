@@ -291,5 +291,10 @@
     "details": "오류 상세 정보",
     "notes": "릴리스 노트",
     "manifestUnavailable": "릴리즈 업데이트 목록이 준비되지 않았습니다. 잠시 후 다시 시도해 보세요."
+  },
+  "related": {
+    "title": "alvinfunborn의 다른 도구",
+    "beaconhop": "힌트 문자를 입력해 창이나 브라우저 탭으로 이동하세요.",
+    "dyncursor": "입력 전에 포인터로 입력 언어를 확인하세요."
   }
 }

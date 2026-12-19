@@ -113,5 +113,8 @@
   "guide.languageTitle": "Can I change the language?",
   "guide.languageBody": "The website detects your browser language. Use the selector at the top to choose another. App versions with localization follow your system by default; select a language or Follow system in the top-right corner of Settings. Your choice is saved automatically.",
   "nav.language": "Language",
-  "nav.auto": "Auto"
+  "nav.auto": "Auto",
+  "related.title": "More by alvinfunborn",
+  "related.beaconhop": "Jump to a window or browser tab by typing its letters.",
+  "related.dyncursor": "See the active input language in your pointer before you type."
 }

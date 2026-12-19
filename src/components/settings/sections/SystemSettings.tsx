@@ -1,5 +1,6 @@
 import React from 'react';
-import { Button, Form, Select, Switch } from 'antd';
+import { invoke } from '@tauri-apps/api/core';
+import { Button, Form, Select, Switch, message } from 'antd';
 import { PoweroffOutlined, ReloadOutlined } from '@ant-design/icons';
 import { exit } from '@tauri-apps/plugin-process';
 import { useTranslation } from 'react-i18next';
@@ -39,6 +40,17 @@ export const SystemSettings: React.FC<{
           <Button icon={<ReloadOutlined />} disabled={restartDisabled} loading={restarting} onClick={onRestart}>{t('system.restart')}</Button>
           <Button danger icon={<PoweroffOutlined />} onClick={() => exit(0).catch(error => console.error('[handleExit] Failed to exit:', error))}>{t('system.exit')}</Button>
         </div>
+      </SettingSection>
+      <SettingSection title={t('related.title')} id="system-related">
+        {(['beaconhop', 'dyncursor'] as const).map(project => (
+          <p key={project}>
+            <Button type="link" style={{ paddingInline: 0 }} onClick={() =>
+              invoke('open_related_project', { project }).catch(error => message.error(String(error)))}>
+              {project === 'beaconhop' ? 'BeaconHop' : 'DynCursor'} ↗
+            </Button>
+            <br />{t(`related.${project}`)}
+          </p>
+        ))}
       </SettingSection>
     </div>
   );

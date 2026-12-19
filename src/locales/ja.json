@@ -291,5 +291,10 @@
     "details": "エラーの詳細",
     "notes": "リリースノート",
     "manifestUnavailable": "リリース更新のmanifestはまだ利用できません。後で再度お試しください。"
+  },
+  "related": {
+    "title": "alvinfunborn のほかの作品",
+    "beaconhop": "ヒントの文字を打ってウィンドウやブラウザーのタブを切り替えます。",
+    "dyncursor": "入力前にポインターで入力言語を確認。"
   }
 }

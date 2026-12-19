@@ -113,5 +113,8 @@
   "guide.languageTitle": "Tôi có thể thay đổi ngôn ngữ không?",
   "guide.languageBody": "Trang web này tự động phát hiện ngôn ngữ trình duyệt của bạn. Sử dụng trình chọn ở trên để chọn một ngôn ngữ khác. Các phiên bản ứng dụng được dịch sẽ tự động theo dõi hệ thống của bạn; chọn ngôn ngữ hoặc \"Theo dõi hệ thống\" ở góc trên bên phải trong Cài đặt. Lựa chọn của bạn sẽ được lưu tự động.",
   "nav.language": "Ngôn ngữ",
-  "nav.auto": "Tự động"
+  "nav.auto": "Tự động",
+  "related.title": "Công cụ khác của alvinfunborn",
+  "related.beaconhop": "Gõ các chữ cái gợi ý để chuyển sang cửa sổ hoặc thẻ trình duyệt.",
+  "related.dyncursor": "Xem ngôn ngữ nhập trên con trỏ trước khi gõ."
 }

@@ -291,5 +291,10 @@
     "details": "Detail kesalahan",
     "notes": "Catatan rilis",
     "manifestUnavailable": "File manifest pembaruan belum tersedia. Silakan coba lagi nanti."
+  },
+  "related": {
+    "title": "Karya lain dari alvinfunborn",
+    "beaconhop": "Ketik huruf petunjuk untuk beralih ke jendela atau tab peramban.",
+    "dyncursor": "Lihat bahasa masukan pada penunjuk sebelum mengetik."
   }
 }

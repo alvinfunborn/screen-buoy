@@ -113,5 +113,8 @@
   "guide.languageTitle": "Posso cambiare la lingua?",
   "guide.languageBody": "Il sito web rileva la lingua del tuo browser. Utilizza il selettore in alto per scegliere un'altra lingua. Le versioni dell'app seguono automaticamente la lingua del tuo sistema; seleziona una lingua o \"Segui sistema\" nell'angolo in alto a destra delle Impostazioni. La tua scelta viene salvata automaticamente.",
   "nav.language": "Lingua",
-  "nav.auto": "Auto"
+  "nav.auto": "Auto",
+  "related.title": "Altri strumenti di alvinfunborn",
+  "related.beaconhop": "Digita le lettere indicate per passare a una finestra o scheda.",
+  "related.dyncursor": "Controlla la lingua di input sul puntatore prima di scrivere."
 }

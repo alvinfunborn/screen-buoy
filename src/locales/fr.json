@@ -291,5 +291,10 @@
     "details": "Détails d'erreur",
     "notes": "Notes de version",
     "manifestUnavailable": "Le manifeste de mise à jour n'est pas encore disponible. Veuillez réessayer plus tard."
+  },
+  "related": {
+    "title": "Autres outils d’alvinfunborn",
+    "beaconhop": "Tapez les lettres affichées pour passer à une fenêtre ou à un onglet.",
+    "dyncursor": "Le pointeur indique la langue de saisie avant la première frappe."
   }
 }

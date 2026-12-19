@@ -291,5 +291,10 @@
     "details": "Chi tiết lỗi",
     "notes": "Ghi chú phát hành",
     "manifestUnavailable": "Tệp danh sách cập nhật chưa sẵn sàng. Vui lòng thử lại sau."
+  },
+  "related": {
+    "title": "Công cụ khác của alvinfunborn",
+    "beaconhop": "Gõ các chữ cái gợi ý để chuyển sang cửa sổ hoặc thẻ trình duyệt.",
+    "dyncursor": "Xem ngôn ngữ nhập trên con trỏ trước khi gõ."
   }
 }

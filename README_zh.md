@@ -1,6 +1,6 @@
 # Screen Buoy
 
-[官网](https://alvinfunborn.github.io/screen-buoy/) · [作者与更多项目](https://alvinfunborn.github.io/) · [下载最新版](https://github.com/alvinfunborn/screen-buoy/releases/latest) · [通过 Ko-fi 支持开发](https://ko-fi.com/alvinfunborn?utm_source=github&utm_medium=readme&utm_campaign=screen-buoy)
+[官网](https://alvinfunborn.github.io/screen-buoy/) · [作者与更多项目](https://alvinfunborn.github.io/?utm_source=screen-buoy&utm_medium=readme&utm_campaign=related) · [下载最新版](https://github.com/alvinfunborn/screen-buoy/releases/latest) · [通过 Ko-fi 支持开发](https://ko-fi.com/alvinfunborn?utm_source=github&utm_medium=readme&utm_campaign=screen-buoy)
 
 > 跨平台（Windows / macOS）、全局可交互的屏幕Hint导航与自动化工具
 > 灵感源自Fluent Search与mousemaster，支持多屏与复杂交互
@@ -52,6 +52,11 @@ App 和[官网](https://alvinfunborn.github.io/screen-buoy/)现支持 17 种语�
   ![image](./docs/space.gif)
 
 ---
+
+## 同一作者的工具
+
+- **[BeaconHop](https://alvinfunborn.github.io/beaconhop/?utm_source=screen-buoy&utm_medium=readme&utm_campaign=related&handoff=1#screen-buoy)** — 先用 BeaconHop 切到目标窗口，再用 Screen Buoy 点里面的控件。链接里有分步演示。
+- **[DynCursor](https://alvinfunborn.github.io/DynCursor/?utm_source=screen-buoy&utm_medium=readme&utm_campaign=related)** — 看一眼鼠标指针，就知道当前的输入语言。
 
 ## 实现原理
 

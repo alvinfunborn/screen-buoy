@@ -291,5 +291,10 @@
     "details": "錯誤詳情",
     "notes": "更新說明",
     "manifestUnavailable": "此版本的更新清單尚未就緒，請稍後重試。"
+  },
+  "related": {
+    "title": "alvinfunborn 的其他作品",
+    "beaconhop": "輸入提示字母，切換到視窗或瀏覽器分頁。",
+    "dyncursor": "打字前，看游標就能確認目前的輸入語言。"
   }
 }

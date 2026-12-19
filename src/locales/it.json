@@ -291,5 +291,10 @@
     "details": "Dettagli errore",
     "notes": "Note di rilascio",
     "manifestUnavailable": "Il file manifest per l'aggiornamento non è ancora disponibile. Si prega di riprovare più tardi."
+  },
+  "related": {
+    "title": "Altri strumenti di alvinfunborn",
+    "beaconhop": "Digita le lettere indicate per passare a una finestra o scheda.",
+    "dyncursor": "Controlla la lingua di input sul puntatore prima di scrivere."
   }
 }

@@ -113,5 +113,8 @@
   "guide.languageTitle": "¿Puedo cambiar el idioma?",
   "guide.languageBody": "El sitio web detecta el idioma de tu navegador. Utiliza el selector en la parte superior para elegir otro. Las versiones de la aplicación seguirán tu sistema de forma predeterminada; selecciona un idioma o \"Seguir sistema\" en la esquina superior derecha de la configuración. Tu elección se guarda automáticamente.",
   "nav.language": "Idioma",
-  "nav.auto": "Auto"
+  "nav.auto": "Auto",
+  "related.title": "Más de alvinfunborn",
+  "related.beaconhop": "Escribe las letras indicadas para cambiar de ventana o pestaña.",
+  "related.dyncursor": "Comprueba el idioma de entrada en el puntero antes de escribir."
 }

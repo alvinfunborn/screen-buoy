@@ -113,5 +113,8 @@
   "guide.languageTitle": "언어를 변경할 수 있습니까?",
   "guide.languageBody": "이 웹사이트는 사용자의 브라우저 언어를 감지합니다. 상단에 있는 선택기를 사용하여 다른 언어를 선택하세요. 현지화된 앱 버전은 기본적으로 사용자의 시스템 언어를 따릅니다. 설정 상단 오른쪽에서 언어를 선택하거나 “시스템 언어 사용”을 선택하세요. 선택 사항은 자동으로 저장됩니다.",
   "nav.language": "언어",
-  "nav.auto": "자동"
+  "nav.auto": "자동",
+  "related.title": "alvinfunborn의 다른 도구",
+  "related.beaconhop": "힌트 문자를 입력해 창이나 브라우저 탭으로 이동하세요.",
+  "related.dyncursor": "입력 전에 포인터로 입력 언어를 확인하세요."
 }

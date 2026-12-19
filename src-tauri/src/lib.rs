@@ -300,6 +300,7 @@ pub fn create_app_builder() -> tauri::Builder<tauri::Wry> {
             language::get_system_languages,
             updates::get_release_status,
             updates::open_releases_page,
+            updates::open_related_project,
             permissions::get_permission_status,
             permissions::open_permission_settings,
         ])

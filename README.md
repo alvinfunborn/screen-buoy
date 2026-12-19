@@ -1,6 +1,6 @@
 # Screen Buoy
 
-[Website](https://alvinfunborn.github.io/screen-buoy/) · [More projects](https://alvinfunborn.github.io/) · [Download](https://github.com/alvinfunborn/screen-buoy/releases/latest) · [Support development on Ko-fi](https://ko-fi.com/alvinfunborn?utm_source=github&utm_medium=readme&utm_campaign=screen-buoy)
+[Website](https://alvinfunborn.github.io/screen-buoy/) · [More projects](https://alvinfunborn.github.io/?utm_source=screen-buoy&utm_medium=readme&utm_campaign=related) · [Download](https://github.com/alvinfunborn/screen-buoy/releases/latest) · [Support development on Ko-fi](https://ko-fi.com/alvinfunborn?utm_source=github&utm_medium=readme&utm_campaign=screen-buoy)
 
 [English](./README.md) | [中文](./README_zh.md)
 
@@ -53,6 +53,11 @@ The app and [website](https://alvinfunborn.github.io/screen-buoy/) support the s
   ![image](./docs/space.gif)
 
 ---
+
+## Related tools
+
+- **[BeaconHop](https://alvinfunborn.github.io/beaconhop/?utm_source=screen-buoy&utm_medium=readme&utm_campaign=related&handoff=1#screen-buoy)** — Switch windows first, then use Screen Buoy to click a control. The link opens a step-by-step example.
+- **[DynCursor](https://alvinfunborn.github.io/DynCursor/?utm_source=screen-buoy&utm_medium=readme&utm_campaign=related)** — See the active input language in your pointer before you type.
 
 ## How It Works
 

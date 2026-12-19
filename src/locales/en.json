@@ -291,5 +291,10 @@
     "details": "Error details",
     "notes": "Release notes",
     "manifestUnavailable": "The release update manifest is not ready. Please try again later."
+  },
+  "related": {
+    "title": "More by alvinfunborn",
+    "beaconhop": "Jump to a window or browser tab by typing its letters.",
+    "dyncursor": "See the active input language in your pointer before you type."
   }
 }

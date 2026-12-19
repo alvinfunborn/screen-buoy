@@ -113,5 +113,8 @@
   "guide.languageTitle": "可以切換語言嗎？",
   "guide.languageBody": "官網會自動檢測瀏覽器語言，也可在頂部選擇語言。支援國際化的 App 版本預設跟隨系統，可在設定右上角選擇語言或跟隨系統；選擇會自動儲存。",
   "nav.language": "語言",
-  "nav.auto": "自動"
+  "nav.auto": "自動",
+  "related.title": "alvinfunborn 的其他作品",
+  "related.beaconhop": "輸入提示字母，切換到視窗或瀏覽器分頁。",
+  "related.dyncursor": "打字前，看游標就能確認目前的輸入語言。"
 }

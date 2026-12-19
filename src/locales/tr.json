@@ -291,5 +291,10 @@
     "details": "Hata detayları",
     "notes": "Sürüm notları",
     "manifestUnavailable": "Yayın güncelleme listesi henüz hazır değil. Lütfen daha sonra tekrar deneyin."
+  },
+  "related": {
+    "title": "alvinfunborn imzalı diğer araçlar",
+    "beaconhop": "Harfleri yazarak bir pencereye veya sekmeye geçin.",
+    "dyncursor": "Yazmadan önce giriş dilini işaretçiden görün."
   }
 }

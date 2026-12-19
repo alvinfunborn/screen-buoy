@@ -113,5 +113,8 @@
   "guide.languageTitle": "Bisakah saya mengubah bahasa?",
   "guide.languageBody": "Situs web mendeteksi bahasa browser Anda. Gunakan pemilih di bagian atas untuk memilih bahasa lain. Versi aplikasi yang telah disesuaikan akan mengikuti pengaturan sistem Anda secara default; pilih bahasa atau “Ikuti sistem” di pojok kanan atas pada Pengaturan. Pilihan Anda akan disimpan secara otomatis.",
   "nav.language": "Bahasa",
-  "nav.auto": "Otomatis"
+  "nav.auto": "Otomatis",
+  "related.title": "Karya lain dari alvinfunborn",
+  "related.beaconhop": "Ketik huruf petunjuk untuk beralih ke jendela atau tab peramban.",
+  "related.dyncursor": "Lihat bahasa masukan pada penunjuk sebelum mengetik."
 }

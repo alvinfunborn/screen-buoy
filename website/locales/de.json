@@ -113,5 +113,8 @@
   "guide.languageTitle": "Kann ich die Sprache ändern?",
   "guide.languageBody": "Die Website erkennt Ihre Browser-Sprache. Wählen Sie oben eine andere Sprache über den Auswahler. App-Versionen mit Lokalisierung folgen standardmäßig Ihrem System – wählen Sie eine Sprache oder \"System wählen\" in der oberen rechten Ecke unter Einstellungen. Ihre Auswahl wird automatisch gespeichert.",
   "nav.language": "Sprache",
-  "nav.auto": "Auto"
+  "nav.auto": "Auto",
+  "related.title": "Mehr von alvinfunborn",
+  "related.beaconhop": "Wechseln Sie per Buchstabenkürzel zu einem Fenster oder Browser-Tab.",
+  "related.dyncursor": "Am Mauszeiger erkennen Sie vor dem Tippen die Eingabesprache."
 }

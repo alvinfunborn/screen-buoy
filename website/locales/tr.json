@@ -113,5 +113,8 @@
   "guide.languageTitle": "Dil değiştirilebilir mi?",
   "guide.languageBody": "Bu site tarayıcınızın dilini algılar. Başka bir dil için üstteki seçiciyi kullanın. Uygulama varsayılan olarak sistem dilini kullanır; Ayarlar’ın sağ üst köşesinden bir dil seçebilir veya sistem dilini kullanmaya dönebilirsiniz. Seçiminiz otomatik kaydedilir.",
   "nav.language": "Dil",
-  "nav.auto": "Otomatik"
+  "nav.auto": "Otomatik",
+  "related.title": "alvinfunborn imzalı diğer araçlar",
+  "related.beaconhop": "Harfleri yazarak bir pencereye veya sekmeye geçin.",
+  "related.dyncursor": "Yazmadan önce giriş dilini işaretçiden görün."
 }

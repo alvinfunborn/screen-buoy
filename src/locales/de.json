@@ -291,5 +291,10 @@
     "details": "Fehlerdetails",
     "notes": "Versionshinweise",
     "manifestUnavailable": "Die Manifestdatei für die Versionsaktualisierung ist noch nicht verfügbar. Bitte versuchen Sie es später erneut."
+  },
+  "related": {
+    "title": "Mehr von alvinfunborn",
+    "beaconhop": "Wechseln Sie per Buchstabenkürzel zu einem Fenster oder Browser-Tab.",
+    "dyncursor": "Am Mauszeiger erkennen Sie vor dem Tippen die Eingabesprache."
   }
 }

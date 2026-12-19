@@ -291,5 +291,10 @@
     "details": "Detalles del error",
     "notes": "Notas de la versión",
     "manifestUnavailable": "El manifiesto de actualización no está listo. Por favor, inténtelo de nuevo más tarde."
+  },
+  "related": {
+    "title": "Más de alvinfunborn",
+    "beaconhop": "Escribe las letras indicadas para cambiar de ventana o pestaña.",
+    "dyncursor": "Comprueba el idioma de entrada en el puntero antes de escribir."
   }
 }
