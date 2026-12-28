@@ -31,6 +31,7 @@ pub enum SingleModifierKey {
     RightControl,
     LeftShift,
     RightShift,
+    CapsLock,
 }
 
 impl SingleModifierKey {
@@ -41,6 +42,7 @@ impl SingleModifierKey {
             Self::LeftCommand => 55, Self::RightCommand => 54,
             Self::LeftControl => 59, Self::RightControl => 62,
             Self::LeftShift => 56, Self::RightShift => 60,
+            Self::CapsLock => 57,
         }
     }
 }

@@ -51,12 +51,12 @@ impl KeyboardConfig {
 }
 
 #[cfg(target_os = "macos")]
-const MODIFIER_NAMES: &[&str] = &[
+pub(crate) const MODIFIER_NAMES: &[&str] = &[
     "LOption", "ROption", "LControl", "RControl", "LCmd", "RCmd", "LShift", "RShift",
 ];
 
 #[cfg(not(target_os = "macos"))]
-const MODIFIER_NAMES: &[&str] = &[
+pub(crate) const MODIFIER_NAMES: &[&str] = &[
     "LAlt", "RAlt", "LCtrl", "RCtrl", "LWin", "RWin", "LShift", "RShift",
 ];
 

@@ -173,7 +173,7 @@ impl<'a> Executor<'a> {
         else {
             return false;
         };
-        self.state.hover_pending = true;
+        self.state.exit_pending = true;
         #[cfg(target_os = "macos")]
         mouse::cancel_pending_clicks();
         let app = self.app_handle.clone();
@@ -337,7 +337,9 @@ impl<'a> Executor<'a> {
         true
     }
 
-    fn execute_exit(&self) -> bool {
+    fn execute_exit(&mut self) -> bool {
+        // Block a held HintKey release before the asynchronous hide runs.
+        self.state.exit_pending = true;
         #[cfg(target_os = "macos")]
         mouse::cancel_pending_clicks();
         let app_handle_clone = self.app_handle.clone();
