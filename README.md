@@ -169,7 +169,11 @@ npm run tauri build
 
 ## Advanced Configuration
 
-Under Settings → Shortcuts → Show hints, single-key and combination triggers have independent switches. Changes save automatically and apply after restarting. On macOS, choose left or right Option, Command, Control, or Shift for the single-key trigger (left Option is preselected; enable it to opt in). A standalone press released within 300 ms shows hints. Holding the key, using other keys, clicking, dragging, or scrolling cancels the tap. Turn off the single-key trigger while gaming. Settings remain accessible when both triggers are off, and disabling a method preserves its selected keys.
+Under Settings → Shortcuts → Show hints, single-key and combination triggers have independent switches. Changes save automatically and apply after restarting. On macOS, choose Caps Lock or either Option, Command, Control, or Shift key. Left Option is preselected and single-key activation is off by default. A standalone press released within 300 ms shows hints. Holding the key, using other keys, clicking, dragging, or scrolling cancels the tap. Turn off the single-key trigger while gaming. Settings remain accessible when both triggers are off, and disabling a method preserves its selected keys.
+
+With Caps Lock enabled, tap it to show hints and press it again to cancel. ScreenBuoy temporarily maps Caps Lock to F20 and intercepts F20 until the app quits. During that time Caps Lock cannot toggle uppercase or switch input sources. Settings warns if Caps Lock is already on or the mapping conflicts with an existing system remap. If you use a remapper such as Karabiner, the trigger follows its output.
+
+When hints are visible or you are holding a target, a key with no current action also cancels. Examples include unbound F1, F2, Page Up and Page Down. ScreenBuoy consumes the cancel key and preserves valid hint characters, active bindings and modifiers.
 
 The configuration fields are `single_key_enabled`, `single_key`, `hotkey_enabled`, and the existing `hotkey_buoy`. Legacy configurations retain their combination shortcut with single-key activation off. Windows currently offers the combination shortcut switch only.
 

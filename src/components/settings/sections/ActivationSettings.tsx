@@ -18,7 +18,9 @@ export function ActivationSettings({ isMac }: { isMac: boolean }) {
   const options = modifierKeys.flatMap(([name, key]) => ['left', 'right'].map(side => ({
     value: `${side}_${name}`, label: t(`keybinding.activation.${side}Key`, { key }),
   })));
-  const symbol = modifierKeys.find(([name]) => selectedKey.endsWith(name))?.[2] ?? '⌥';
+  options.push({ value: 'caps_lock', label: 'Caps Lock' });
+  const capsLock = selectedKey === 'caps_lock';
+  const symbol = capsLock ? '⇪' : modifierKeys.find(([name]) => selectedKey.endsWith(name))?.[2] ?? '⌥';
   const bothOff = !hotkeyEnabled && (!isMac || !singleEnabled);
 
   return (
@@ -45,10 +47,14 @@ export function ActivationSettings({ isMac }: { isMac: boolean }) {
           </div>
           <Form.Item name={['keybinding', 'single_key']} className="activation-key-select" layout="horizontal"
             label={t('keybinding.activation.chooseKey')}>
-            <Select options={options} disabled={!singleEnabled} aria-label={t('keybinding.activation.chooseKey')} />
+            <Select options={options} disabled={!singleEnabled} aria-label={t('keybinding.activation.chooseKey')}
+              aria-describedby="single-key-rules" />
           </Form.Item>
           <div className="activation-tap-detail">
-            <p id="single-key-rules">{t('keybinding.activation.singleRules')}</p>
+            <div id="single-key-rules">
+              <p>{t('keybinding.activation.singleRules')}</p>
+              {capsLock && singleEnabled && <p role="status">{t('keybinding.activation.capsLockNote')}</p>}
+            </div>
           </div>
         </div>}
         <div className="activation-combination">

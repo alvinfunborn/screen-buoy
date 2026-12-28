@@ -11,7 +11,9 @@ use core_graphics::event::EventField;
 use log::{debug, error, info, warn};
 use once_cell::sync::Lazy;
 
+use super::caps_lock;
 use crate::config;
+use crate::config::keybinding::SingleModifierKey;
 use crate::input::keyboard::{handle_keyboard_event, KEYBOARD_STATE};
 use crate::input::modifier_tap::ModifierTap;
 
@@ -156,13 +158,42 @@ fn shortcut_keycode(code: tauri_plugin_global_shortcut::Code) -> Option<u16> {
         BracketRight => 30, KeyO => 31, KeyU => 32, BracketLeft => 33, KeyI => 34, KeyP => 35,
         Enter => 36, KeyL => 37, KeyJ => 38, Quote => 39, KeyK => 40, Semicolon => 41,
         Backslash => 42, Comma => 43, Slash => 44, KeyN => 45, KeyM => 46, Period => 47,
-        Backquote => 50,
+        Backquote => 50, CapsLock => 57, F20 => caps_lock::F20,
         _ => return None,
     })
 }
 
 pub fn is_ready() -> bool {
     READY.load(Ordering::Acquire)
+}
+
+fn caps_lock_selected() -> bool {
+    SINGLE_KEY_ENABLED.load(Ordering::Relaxed)
+        && SINGLE_KEY_CODE.load(Ordering::Relaxed) == SingleModifierKey::CapsLock.keycode()
+}
+
+pub fn caps_lock_unavailable() -> bool {
+    caps_lock_selected() && !caps_lock::active()
+}
+
+fn caps_lock_conflicts_with_binding() -> bool {
+    use config::keybinding::{
+        AT_HINT_KEYBINDINGS, EXIT_CMD, GLOBAL_KEY_DOWN_KEYBINDINGS, GLOBAL_KEY_UP_KEYBINDINGS,
+        MODIFIERS,
+    };
+    let reserved = [SingleModifierKey::CapsLock.keycode(), caps_lock::F20];
+    if reserved.contains(&SHORTCUT_CODE.load(Ordering::Relaxed)) {
+        return true;
+    }
+    // available_key only names a code. A name alone doesn't bind an action.
+    let map = config::keyboard::VIRTUAL_KEY_MAP.lock().unwrap();
+    reserved.iter().filter_map(|code| map.get(code)).any(|name| {
+        MODIFIERS.contains(name)
+            || GLOBAL_KEY_DOWN_KEYBINDINGS.iter()
+                .chain(GLOBAL_KEY_UP_KEYBINDINGS.iter())
+                .chain(AT_HINT_KEYBINDINGS.iter())
+                .any(|(command, keys)| *command != EXIT_CMD && keys.contains(name))
+    })
 }
 
 const CG_KEY_DOWN: u32 = 10;
@@ -253,6 +284,9 @@ fn tap_has_other_modifiers(keycode: u16, flags: u64) -> bool {
         59 => (0x40000, 0x2000), 62 => (0x40000, 0x1),
         58 => (0x80000, 0x40), 61 => (0x80000, 0x20),
         55 => (0x100000, 0x10), 54 => (0x100000, 0x8),
+        // Function keys carry secondaryFn even without a physical Fn press.
+        // other_input_is_held checks the physical Fn key (63) separately.
+        caps_lock::F20 => (0x800000, 0),
         _ => return true,
     };
     // Every other modifier (including the opposite-side key and Fn) cancels.
@@ -266,21 +300,23 @@ unsafe fn other_input_is_held(keycode: u16, flags: u64) -> bool {
         || (0..32).any(|button| CGEventSourceButtonState(0, button))
 }
 
-unsafe fn observe_modifier_tap(etype: u32, event: CGEventRef, in_hint: bool) -> bool {
+unsafe fn observe_modifier_tap(etype: u32, event: CGEventRef, in_hint: bool, mapped_caps: bool) -> bool {
     MODIFIER_TAP.with(|state| {
         let mut tap = state.borrow_mut();
         if in_hint || !SINGLE_KEY_ENABLED.load(Ordering::Relaxed) {
             tap.reset();
             return false;
         }
-        let keycode = SINGLE_KEY_CODE.load(Ordering::Relaxed);
-        if etype == CG_FLAGS_CHANGED
-            && CGEventGetIntegerValueField(event, EventField::KEYBOARD_EVENT_KEYCODE) == i64::from(keycode)
-        {
+        let keycode = if mapped_caps { caps_lock::F20 } else { SINGLE_KEY_CODE.load(Ordering::Relaxed) };
+        // Raw Caps Lock flags reflect the latch. Never pair two separate toggles.
+        if mapped_caps || (!caps_lock_selected() && etype == CG_FLAGS_CHANGED
+            && CGEventGetIntegerValueField(event, EventField::KEYBOARD_EVENT_KEYCODE) == i64::from(keycode)) {
             let flags = CGEventGetFlags(event);
-            let eligible = !other_input_is_held(keycode, flags);
+            let repeat = etype == CG_KEY_DOWN
+                && CGEventGetIntegerValueField(event, EventField::KEYBOARD_EVENT_AUTOREPEAT) != 0;
+            let eligible = !repeat && !other_input_is_held(keycode, flags);
             let context = foreground_context();
-            if modifier_down_from_flags(keycode, flags) == Some(true) {
+            if etype == CG_KEY_DOWN || (!mapped_caps && modifier_down_from_flags(keycode, flags) == Some(true)) {
                 tap.press(Instant::now(), eligible, context);
             } else {
                 return tap.release(Instant::now(), eligible, context);
@@ -321,10 +357,18 @@ unsafe extern "C" fn tap_callback(
     }
 
     let in_hint = KEYBOARD_STATE.lock().map(|state| state.in_ctrl_session).unwrap_or(false);
+    let is_autorepeat = etype == CG_KEY_DOWN
+        && CGEventGetIntegerValueField(event_ref, EventField::KEYBOARD_EVENT_AUTOREPEAT) != 0;
+    if matches!(etype, CG_KEY_DOWN | CG_KEY_UP) {
+        let code = CGEventGetIntegerValueField(event_ref, EventField::KEYBOARD_EVENT_KEYCODE) as u32;
+        if crate::input::keyboard::consume_exit_key(code, etype == CG_KEY_DOWN, is_autorepeat) {
+            return std::ptr::null();
+        }
+    }
     if observe_shortcut_hold(etype, event_ref, in_hint) { return std::ptr::null(); }
-    if observe_modifier_tap(etype, event_ref, in_hint) {
-        // Forward both modifier edges unchanged so the foreground app never sees
-        // a stuck modifier. Start Hint only after the release has been recognized.
+    let mapped_caps = caps_lock::active() && matches!(etype, CG_KEY_DOWN | CG_KEY_UP)
+        && CGEventGetIntegerValueField(event_ref, EventField::KEYBOARD_EVENT_KEYCODE) == i64::from(caps_lock::F20);
+    if observe_modifier_tap(etype, event_ref, in_hint, mapped_caps) {
         let app = APP_HANDLE.lock().ok().and_then(|guard| guard.clone());
         if let Some(app) = app {
             use tauri::Manager;
@@ -334,7 +378,16 @@ unsafe extern "C" fn tap_callback(
                 });
             }
         }
-        return event_ref;
+    }
+    // Ordinary modifiers pass through. Both F20 edges and repeats are private
+    // to the remap, even when another input canceled the tap or hints are open.
+    if mapped_caps {
+        if in_hint && etype == CG_KEY_DOWN && !is_autorepeat {
+            if let Some(app) = APP_HANDLE.lock().unwrap().as_ref() {
+                crate::input::keyboard::dismiss_hints(app);
+            }
+        }
+        return std::ptr::null();
     }
 
     // Observe releases without intercepting the mouse or decoding ordinary typing.
@@ -367,8 +420,6 @@ unsafe extern "C" fn tap_callback(
         _ => return event_ref,
     };
 
-    let is_autorepeat = etype == CG_KEY_DOWN
-        && unsafe { CGEventGetIntegerValueField(event_ref, EventField::KEYBOARD_EVENT_AUTOREPEAT) } != 0;
     if crate::input::keyboard::consume_handoff_key(keycode as u32, is_down, is_autorepeat) {
         // BH also needs the release to clear its consumed-key bookkeeping when
         // this tap precedes BH's tap. SB alone must ignore the old release.
@@ -379,12 +430,10 @@ unsafe extern "C" fn tap_callback(
         && KEYBOARD_STATE.lock().unwrap().cursor_hold_key.is_some() {
         Some(SHORTCUT_NAME.lock().unwrap().clone())
     } else { key_opt };
-    let Some(key) = key_opt else {
-        debug!(
-            "[mac tap] skip (no key string) etype={} keycode={}",
-            etype, keycode
-        );
-        return event_ref;
+    let key = match key_opt {
+        Some(key) => key,
+        None if etype == CG_FLAGS_CHANGED => return event_ref,
+        None => format!("KeyCode{keycode}"),
     };
 
     debug!(
@@ -427,7 +476,7 @@ unsafe extern "C" fn tap_callback(
 
     if let Ok(guard) = APP_HANDLE.lock() {
         if let Some(app_handle) = guard.as_ref() {
-            let swallowed = handle_keyboard_event(app_handle, &key, is_down);
+            let swallowed = handle_keyboard_event(app_handle, &key, is_down, keycode.into(), is_autorepeat);
             debug!(
                 "[mac tap] handle_keyboard_event key={} -> swallowed={}",
                 key, swallowed
@@ -508,7 +557,10 @@ pub fn init(app_handle: tauri::AppHandle) {
                     return;
                 }
                 let p = unsafe {
-                    CGEventTapCreate(0, 0, 0, mask, tap_callback, std::ptr::null())
+                    // Let an active BeaconHop session consume F20 as cancel
+                    // before considering the same press as a new SB trigger.
+                    let place = if caps_lock_selected() { 1 } else { 0 };
+                    CGEventTapCreate(0, place, 0, mask, tap_callback, std::ptr::null())
                 };
                 if !p.is_null() {
                     port_ref = p;
@@ -553,6 +605,7 @@ pub fn init(app_handle: tauri::AppHandle) {
                 Ordering::Release,
             );
 
+            let enabled = unsafe { CGEventTapIsEnabled(mach_port.as_concrete_TypeRef()) };
             TAP_STATE.with(|c| {
                 *c.borrow_mut() = Some(TapState {
                     mach_port,
@@ -561,9 +614,14 @@ pub fn init(app_handle: tauri::AppHandle) {
             });
 
             info!("[mac tap] CGEventTap installed on dedicated thread");
-            READY.store(true, Ordering::Release);
+            READY.store(enabled, Ordering::Release);
+            if caps_lock_selected() && RUNNING.load(Ordering::Acquire)
+                && !caps_lock_conflicts_with_binding() {
+                caps_lock::start();
+            }
             unsafe { CFRunLoopRun(); }
             READY.store(false, Ordering::Release);
+            caps_lock::stop();
             TAP_RUNLOOP.store(std::ptr::null_mut(), Ordering::Release);
             TAP_STATE.with(|c| {
                 if let Some(state) = c.borrow_mut().take() {
@@ -579,6 +637,7 @@ pub fn cleanup() {
     *SHORTCUT_HOLD.lock().unwrap() = ShortcutHold::default();
     RUNNING.store(false, Ordering::Release);
     READY.store(false, Ordering::Release);
+    caps_lock::stop();
     let rl_ptr = TAP_RUNLOOP.swap(std::ptr::null_mut(), Ordering::AcqRel);
     if !rl_ptr.is_null() {
         unsafe { CFRunLoopStop(rl_ptr); }
@@ -610,6 +669,17 @@ mod tests {
         hold.observe(false, false, false, false);
         assert!(!hold.take_ready(true));
         assert_eq!(super::shortcut_keycode(tauri_plugin_global_shortcut::Code::KeyQ), Some(12));
+    }
+
+    #[test]
+    fn mapped_caps_accepts_function_key_flags_but_rejects_chords() {
+        let code = super::caps_lock::F20;
+        for flags in [0, 0x800000] {
+            assert!(!tap_has_other_modifiers(code, flags));
+            for other in [0x20000, 0x40000, 0x80000, 0x100000] {
+                assert!(tap_has_other_modifiers(code, flags | other));
+            }
+        }
     }
 
     #[test]

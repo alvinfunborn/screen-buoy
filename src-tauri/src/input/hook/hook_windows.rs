@@ -40,6 +40,11 @@ pub unsafe extern "system" fn keyboard_hook_proc(
     // The low-level hook runs before Windows updates the asynchronous state:
     // an already-down origin key is repeating, a newly-down key is reusable.
     let repeat = is_down && GetAsyncKeyState(vk_code as i32) < 0;
+    // Windows may not update GetAsyncKeyState for suppressed downs. Drain a
+    // cancellation key through its low-level up, including any repeats.
+    if crate::input::keyboard::consume_exit_key(vk_code.into(), is_down, is_down) {
+        return LRESULT(1);
+    }
     if crate::input::keyboard::consume_handoff_key(vk_code as u32, is_down, repeat) {
         // Let BH drain its own key state when this hook precedes BH's hook.
         return if is_down { LRESULT(1) } else { CallNextHookEx(None, code, wparam, lparam) };
@@ -107,12 +112,13 @@ pub unsafe extern "system" fn keyboard_hook_proc(
             x if x == VK_OEM_5.0 => "\\".to_string(),
             x if x == VK_OEM_6.0 => "]".to_string(),
             x if x == VK_OEM_7.0 => "'".to_string(),
-            _ => return CallNextHookEx(None, code, wparam, lparam),
+            0x10..=0x12 | 0x5B..=0x5C | 0xA0..=0xA5 => return CallNextHookEx(None, code, wparam, lparam),
+            _ => format!("KeyCode{vk_code}"),
         };
     }
     if let Ok(app_handle_lock) = APP_HANDLE.lock() {
         if let Some(app_handle) = app_handle_lock.as_ref() {
-            if handle_keyboard_event(app_handle, &key, is_down) {
+            if handle_keyboard_event(app_handle, &key, is_down, vk_code.into(), repeat) {
                 return LRESULT(1);
             }
         } else {

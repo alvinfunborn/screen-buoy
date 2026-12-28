@@ -72,7 +72,7 @@ impl MouseConfig {
 
     pub fn get_modifiers(&self) -> HashSet<String> {
         let mut modifiers: HashSet<String> = HashSet::new();
-        for m in self.step.translate.iter() {
+        for m in self.step.translate.iter().chain(&self.step.scroll).chain(&self.step.drag) {
             if let Some(modifier_config) = &m.modifier {
                 for modifier in modifier_config.iter() {
                     modifiers.insert(modifier.to_string());

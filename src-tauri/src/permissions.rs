@@ -7,6 +7,7 @@ pub struct PermissionStatus {
     pub accessibility: bool,
     pub input_monitoring: bool,
     pub keyboard_hook: bool,
+    pub caps_lock_unavailable: bool,
     pub ready: bool,
     pub app_path: String,
 }
@@ -23,6 +24,7 @@ pub fn get_permission_status() -> PermissionStatus {
             accessibility,
             input_monitoring,
             keyboard_hook,
+            caps_lock_unavailable: crate::input::hook::caps_lock_unavailable(),
             // A working active tap is the authority: macOS can allow it through
             // Accessibility even when the listen-only preflight returns false.
             ready: accessibility && keyboard_hook,
@@ -37,6 +39,7 @@ pub fn get_permission_status() -> PermissionStatus {
         accessibility: true,
         input_monitoring: true,
         keyboard_hook: true,
+        caps_lock_unavailable: false,
         ready: true,
         app_path: String::new(),
     }

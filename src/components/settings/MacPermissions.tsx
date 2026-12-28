@@ -10,6 +10,7 @@ interface PermissionStatus {
   accessibility: boolean;
   inputMonitoring: boolean;
   keyboardHook: boolean;
+  capsLockUnavailable: boolean;
   ready: boolean;
   appPath: string;
 }
@@ -67,7 +68,7 @@ export function MacPermissions() {
     return error ? <Alert type="error" message={t('permissions.checkFailed')} description={error} /> : null;
   }
 
-  if (status.ready) {
+  if (status.ready && !status.capsLockUnavailable) {
     return <div className="permissions-ready" role="status">
       <span className="permissions-summary"><CheckCircleFilled />{t('permissions.ready')}</span>
       {error && <Typography.Text type="danger">{error}</Typography.Text>}
@@ -81,10 +82,12 @@ export function MacPermissions() {
       style={{ marginBottom: 20 }}
       showIcon
       type="warning"
-      message={t(needsAccessibility ? 'permissions.title' : 'permissions.keyboardUnavailable')}
+      message={t(status.ready ? 'permissions.capsLockUnavailable'
+        : needsAccessibility ? 'permissions.title' : 'permissions.keyboardUnavailable')}
       description={
         <Space direction="vertical" style={{ width: '100%' }}>
-          <span>{t(needsAccessibility ? 'permissions.description' : 'permissions.keyboardRecovery')}</span>
+          <span>{t(status.ready ? 'permissions.capsLockRecovery'
+            : needsAccessibility ? 'permissions.description' : 'permissions.keyboardRecovery')}</span>
           <Space wrap>
             {needsAccessibility ? (
               <Button type="primary" loading={pending === 'accessibility'} onClick={() => request('accessibility')}>

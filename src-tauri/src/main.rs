@@ -16,6 +16,11 @@ use tauri::Manager;
 use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
 
 fn main() {
+    #[cfg(target_os = "macos")]
+    if input::hook::run_caps_lock_helper() {
+        return;
+    }
+
     // 自动切换到 exe 所在目录, 为了解决windows自动启动时workding directory读取不到配置文件的问题
     if !cfg!(debug_assertions) {
         if let Ok(exe_path) = std::env::current_exe() {

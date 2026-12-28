@@ -51,7 +51,8 @@ export function SettingsSearch({ disabled, isMac, onNavigate }: {
     const title = t(label);
     const category = t(`settings.tab.${page}`);
     const platformKeywords = isMac && section === 'activation'
-      ? [t('keybinding.activation.singleKey'), t('keybinding.activation.leftKey', { key: 'Option' }), t('keybinding.activation.gameNote')] : [];
+      ? [t('keybinding.activation.singleKey'), t('keybinding.activation.leftKey', { key: 'Option' }),
+        'Command Control Shift Caps Lock CapsLock', t('keybinding.activation.gameNote')] : [];
     const searchable = [title, category, ...keywords.map(key => t(key)), ...platformKeywords].join(' ').toLocaleLowerCase();
     return words.every(word => searchable.includes(word)) ? [{
       value: `${page}:${section}`,

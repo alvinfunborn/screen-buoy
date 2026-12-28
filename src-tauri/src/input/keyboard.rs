@@ -9,7 +9,9 @@ use std::sync::Mutex;
 // 键盘状态
 #[derive(Debug, Default)]
 pub struct KeyboardState {
-    pub handoff_keys: HandoffKeys,
+    pub handoff_keys: PendingReleases,
+    // Unlike BH handoff keys these stay swallowed after the overlay closes.
+    exit_keys: PendingReleases,
     pub cursor_hold_key: Option<String>,
     pub pressed_hint_keys: Option<String>,
     pub final_hint_key: Option<String>,
@@ -17,7 +19,7 @@ pub struct KeyboardState {
     pub hint_length: usize,
     pub final_hint_key_hold: bool,
     pub final_hint_key_hold_start: u64,
-    pub hover_pending: bool,
+    pub exit_pending: bool,
     pub in_ctrl_session: bool,
     pub is_dragging: bool,
     pub hold_keys: HashMap<String, bool>,
@@ -27,7 +29,8 @@ pub struct KeyboardState {
 impl KeyboardState {
     pub fn new() -> Self {
         Self {
-            handoff_keys: HandoffKeys::default(),
+            handoff_keys: PendingReleases::default(),
+            exit_keys: PendingReleases::default(),
             cursor_hold_key: None,
             pressed_hint_keys: Some("".to_string()),
             final_hint_key: Some("".to_string()),
@@ -35,7 +38,7 @@ impl KeyboardState {
             hint_length: 0,
             final_hint_key_hold: false,
             final_hint_key_hold_start: 0,
-            hover_pending: false,
+            exit_pending: false,
             in_ctrl_session: false,
             is_dragging: false,
             hold_keys: HashMap::<String, bool>::new(),
@@ -44,17 +47,17 @@ impl KeyboardState {
     }
 
     pub fn can_quick_click(&self, now: u64) -> bool {
-        !self.hover_pending && now.saturating_sub(self.final_hint_key_hold_start) < 300
+        !self.exit_pending && now.saturating_sub(self.final_hint_key_hold_start) < 300
     }
 }
 
-/// Originating BH keys belong to the old gesture, even if SB's hook runs first.
+/// Ignore repeats and releases belonging to a previous gesture or cancellation.
 /// A fresh down rearms a key whose release BH already consumed (or which was
 /// released during cold startup). Never turn that old release into a click.
 #[derive(Debug, Default)]
-pub struct HandoffKeys(HashSet<u32>);
+pub struct PendingReleases(HashSet<u32>);
 
-impl HandoffKeys {
+impl PendingReleases {
     pub fn contains(&self, code: u32) -> bool { self.0.contains(&code) }
 
     pub fn consume(&mut self, code: u32, down: bool, repeat: bool) -> bool {
@@ -68,7 +71,7 @@ pub fn begin_handoff_input(keys: &[u32]) {
     #[cfg(target_os = "macos")]
     mouse::cancel_pending_clicks();
     let mut state = KEYBOARD_STATE.lock().unwrap();
-    state.handoff_keys = HandoffKeys(keys.iter().copied().collect());
+    state.handoff_keys = PendingReleases(keys.iter().copied().collect());
     state.hold_keys.clear();
     state.in_ctrl_session = true;
 }
@@ -76,6 +79,20 @@ pub fn begin_handoff_input(keys: &[u32]) {
 pub fn consume_handoff_key(code: u32, down: bool, repeat: bool) -> bool {
     let mut state = KEYBOARD_STATE.lock().unwrap();
     state.in_ctrl_session && state.handoff_keys.consume(code, down, repeat)
+}
+
+pub fn consume_exit_key(code: u32, down: bool, repeat: bool) -> bool {
+    KEYBOARD_STATE.lock().unwrap().exit_keys.consume(code, down, repeat)
+}
+
+#[cfg(target_os = "macos")]
+pub(crate) fn dismiss_hints(app: &tauri::AppHandle) {
+    let mut state = KEYBOARD_STATE.lock().unwrap();
+    if state.in_ctrl_session && !state.exit_pending {
+        if let Some(config) = config::get_config() {
+            executor::Executor::new(app, &config, &mut state).execute(Some(config::keybinding::EXIT_CMD));
+        }
+    }
 }
 
 // 全局键盘状态
@@ -98,9 +115,9 @@ pub fn switch_keyboard_ctrl(visible: bool) {
                 state.final_hint_key = Some("".to_string());
                 state.final_hint_key_hold = false;
                 state.final_hint_key_hold_start = 0;
-                state.hover_pending = false;
+                state.exit_pending = false;
                 state.cursor_hold_key = None;
-                state.handoff_keys = HandoffKeys::default();
+                state.handoff_keys = PendingReleases::default();
                 state.is_dragging = false;
             }
         }
@@ -112,7 +129,7 @@ pub fn switch_keyboard_ctrl(visible: bool) {
 #[cfg(target_os = "macos")]
 pub(crate) fn hold_at_cursor(app: &tauri::AppHandle, key: String) -> bool {
     let mut state = KEYBOARD_STATE.lock().unwrap();
-    if !state.in_ctrl_session || state.final_hint_key_hold || state.hover_pending
+    if !state.in_ctrl_session || state.final_hint_key_hold || state.exit_pending
         || !state.pressed_hint_keys.as_deref().unwrap_or("").is_empty() { return false; }
     let Some(config) = config::get_config() else { return false; };
     state.cursor_hold_key = Some(key);
@@ -148,16 +165,17 @@ fn hide_hints_when_session_end(state: &mut KeyboardState, app_handle: &tauri::Ap
 }
 
 // 处理键盘事件
-pub fn handle_keyboard_event(app_handle: &tauri::AppHandle, key: &str, is_down: bool) -> bool {
+pub fn handle_keyboard_event(
+    app_handle: &tauri::AppHandle, key: &str, is_down: bool, code: u32, repeat: bool,
+) -> bool {
     let mut state = KEYBOARD_STATE.lock().unwrap();
 
     // 如果hints不可见，不处理任何按键
     if !state.in_ctrl_session {
         return false;
     }
-    // Hover owns the rest of this session. In particular, a fast HintKey
-    // release must not schedule a click while its async movement is pending.
-    if state.hover_pending {
+    // A release during asynchronous hover or cancellation must never click.
+    if state.exit_pending {
         return true;
     }
     info!(
@@ -222,7 +240,7 @@ pub fn handle_keyboard_event(app_handle: &tauri::AppHandle, key: &str, is_down: 
         if !state.final_hint_key_hold {
             // 非holding状态, 处理全局热键
             let mut current_key = key;
-            let mut no_propagation = false;
+            let mut handled = false;
             if key.len() == 1 {
                 let key_char = key.chars().next().unwrap();
                 // 可能是字符, 读取为hint charsets
@@ -235,7 +253,7 @@ pub fn handle_keyboard_event(app_handle: &tauri::AppHandle, key: &str, is_down: 
                         state.hint_length = 1 + charset_count as usize;
                     } else {
                         start_by_charset =
-                            char_in_charset(key_char, hint_config.charsets[0].as_slice());
+                            hint_config.charsets.first().is_some_and(|set| char_in_charset(key_char, set));
                         if start_by_charset {
                             state.hint_starts_with_extra = false;
                             state.hint_length = charset_count as usize;
@@ -253,7 +271,7 @@ pub fn handle_keyboard_event(app_handle: &tauri::AppHandle, key: &str, is_down: 
                             current_key = config::keyboard::HINT_KEY;
                         }
                         filter_hints_by_state(&mut state, app_handle);
-                        no_propagation = true;
+                        handled = true;
                     }
                 } else {
                     // 读取中间位hint char
@@ -264,7 +282,7 @@ pub fn handle_keyboard_event(app_handle: &tauri::AppHandle, key: &str, is_down: 
                     } else {
                         current_length
                     };
-                    if char_in_charset(key_char, hint_config.charsets[charset_index].as_slice()) {
+                    if hint_config.charsets.get(charset_index).is_some_and(|set| char_in_charset(key_char, set)) {
                         // 读取到中间字母
                         let mut new_prefix = pressed_keys.clone();
                         new_prefix.push_str(key);
@@ -276,7 +294,7 @@ pub fn handle_keyboard_event(app_handle: &tauri::AppHandle, key: &str, is_down: 
                             current_key = config::keyboard::HINT_KEY;
                         }
                         filter_hints_by_state(&mut state, app_handle);
-                        no_propagation = true;
+                        handled = true;
                     }
                 }
             }
@@ -288,10 +306,16 @@ pub fn handle_keyboard_event(app_handle: &tauri::AppHandle, key: &str, is_down: 
                         cmd, key
                     );
                     let mut executor = executor::Executor::new(app_handle, &configs, &mut state);
-                    no_propagation = executor.execute(Some(cmd));
+                    executor.execute(Some(cmd));
+                    handled = true;
+                    if state.exit_pending {
+                        state.exit_keys.0.insert(code);
+                        return true;
+                    }
                 }
             }
-            if no_propagation {
+            if handled || config::keybinding::GLOBAL_KEY_UP_KEYBINDINGS
+                .values().any(|keys| key_in_keys(current_key, keys)) {
                 return true;
             }
         }
@@ -322,18 +346,32 @@ pub fn handle_keyboard_event(app_handle: &tauri::AppHandle, key: &str, is_down: 
                     }
                 }
             }
+            let mut matched = false;
             for (cmd, keys) in cmd_key {
                 if key_in_keys(current_key, &keys) {
+                    matched = true;
                     info!(
                         "[handle_keyboard_event] at_hint cmd:{} triggered by key: {}",
                         cmd, current_key
                     );
                     let mut executor = executor::Executor::new(app_handle, &configs, &mut state);
                     if executor.execute_at_hint(Some(cmd)) {
+                        if state.exit_pending {
+                            state.exit_keys.0.insert(code);
+                        }
                         return true;
                     }
                 }
             }
+            if matched { return true; }
+        }
+
+        // Only fresh, unused presses cancel. A bound action can be a no-op,
+        // e.g. opposite directions held together, and still owns its key.
+        if !repeat && !modifier_keys.contains(key) && !config::keyboard::MODIFIER_NAMES.contains(&key) {
+            state.exit_keys.0.insert(code);
+            executor::Executor::new(app_handle, &configs, &mut state)
+                .execute(Some(config::keybinding::EXIT_CMD));
         }
     } else {
         // 处理按键释放
@@ -433,7 +471,7 @@ mod hover_tests {
         state.final_hint_key_hold_start = 1000;
         assert!(state.can_quick_click(1299));
         assert!(!state.can_quick_click(1300));
-        state.hover_pending = true;
+        state.exit_pending = true;
         for released_at in [1000, 1001, 1299, 1300, 2000] {
             assert!(!state.can_quick_click(released_at));
         }
@@ -446,7 +484,7 @@ mod handoff_tests {
 
     #[test]
     fn old_gesture_repeats_and_releases_never_enter_the_new_session() {
-        let mut keys = HandoffKeys([1, 2, 55].into());
+        let mut keys = PendingReleases([1, 2, 55].into());
         for _ in 0..4 {
             assert!(keys.consume(1, true, true));
             assert!(keys.consume(2, true, true));
@@ -463,7 +501,7 @@ mod handoff_tests {
 
     #[test]
     fn key_released_before_cold_start_or_swallowed_by_bh_is_reusable() {
-        let mut keys = HandoffKeys([1, 2, 55].into());
+        let mut keys = PendingReleases([1, 2, 55].into());
         for code in [1, 2, 55] {
             assert!(!keys.consume(code, true, false));
             assert!(!keys.consume(code, true, true));

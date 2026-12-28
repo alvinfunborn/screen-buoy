@@ -118,7 +118,8 @@ pub fn setup_tray(
                     show_settings_window(app_handle);
                 }
                 "restart" => {
-                    app_handle.restart();
+                    // Run the exit callback to restore temporary keyboard mappings.
+                    app_handle.request_restart();
                 }
                 _ => {}
             }
